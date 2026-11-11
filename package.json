@@ -7,7 +7,12 @@
       "backend:dev": "cargo run -p backend",
       "backend:lint": "cargo clippy -p backend",
       "web:dev": "dotenv -- pnpm --filter web dev",
-      "web:lint": "pnpm --filter web lint"
+      "web:lint": "pnpm --filter web lint",
+      "db:up": "dotenv -- docker compose up --d --wait postgres",
+      "db:down": "docker compose down",
+      "db:destroy": "docker compose down -v",
+      "db:logs": "docker compose logs -f postgres",
+      "db:psql": "dotenv -- docker compose exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'"
    },
    "dependencies": {
       "dotenv-cli": "^11.1.0"
