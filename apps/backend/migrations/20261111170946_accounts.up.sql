@@ -1,7 +1,7 @@
 -- The kind of account:
 --   1. user: A user owned account.
 --   2. asset: The bank's own account for a single currency. It's involved in every
---     payment into or out of the bank.
+--      payment into or out of the bank.
 CREATE TYPE account_kind AS ENUM ('user', 'asset');
 
 -- Asset accounts are numbered 00000001-09999999. User accounts are numbered 10000000-99999999.
@@ -15,11 +15,13 @@ CREATE TABLE accounts (
    user_id uuid REFERENCES users (id),
    -- Eight digit account number. Asset accounts are assigned a fixed number
    -- from the reserved range, user accounts take the next number from the sequence.
-   account_number text NOT NULL UNIQUE DEFAULT nextval('account_number_seq')::text,
+   account_number text NOT NULL UNIQUE DEFAULT nextval(
+      'account_number_seq'
+   )::text,
    -- The name of the account, for example "Current Account" or "GBP Asset Account".
    name text NOT NULL,
    -- The currency stored, for example "GBP" or "USD".
-   currency text NOT NULL CHECK (currency ~ '^[A-Z]{3}$'),
+   currency currency_code NOT NULL,
    -- For user accounts:
    --   The money the user has in the bank. 100000 means the user has 1,000.00.
    --   Currently can only be zero or positive.
@@ -38,7 +40,9 @@ CREATE TABLE accounts (
    created_at timestamptz NOT NULL DEFAULT now(),
 
    -- User accounts must have a user ID and asset accounts must not.
-   CONSTRAINT accounts_valid_user_id CHECK ((kind = 'user') = (user_id IS NOT NULL)),
+   CONSTRAINT accounts_valid_user_id CHECK (
+      (kind = 'user') = (user_id IS NOT NULL)
+   ),
    -- Account numbers must be within the correct range.
    CONSTRAINT accounts_valid_account_number CHECK (
       account_number ~ '^[0-9]{8}$'
@@ -47,7 +51,7 @@ CREATE TABLE accounts (
    ),
    -- A user account's available balance cannot be negative.
    CONSTRAINT accounts_available_balance_check
-      CHECK (kind = 'asset' OR balance - reserved_amount >= 0)
+   CHECK (kind = 'asset' OR balance - reserved_amount >= 0)
 );
 
 CREATE INDEX idx_accounts_user_id ON accounts (user_id);
