@@ -1,6 +1,29 @@
-use std::process::ExitCode;
+use std::{env, process::ExitCode};
+use tracing::trace;
+use tracing_subscriber::{EnvFilter, fmt};
 
 fn main() -> ExitCode {
-   println!("Hello, world!");
+   initialize_logger();
    return ExitCode::SUCCESS;
+}
+
+/// TODO(perf): could use non-blocking logger
+fn initialize_logger() {
+   let compact = env::var("COMPACT_LOG")
+      .unwrap_or_default()
+      .to_uppercase()
+      == "TRUE";
+
+   let layer = fmt().pretty().with_env_filter(
+      EnvFilter::try_from_default_env()
+         .unwrap_or_else(|_| "backend=info".into()),
+   );
+
+   if compact {
+      layer.compact().init();
+   } else {
+      layer.init();
+   }
+
+   trace!("logging initialized");
 }
