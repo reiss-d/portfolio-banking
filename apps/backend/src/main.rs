@@ -1,30 +1,37 @@
+mod config;
 mod schema;
 
-use std::{env, process::ExitCode};
+use std::process::ExitCode;
 use tracing::trace;
 use tracing_subscriber::{EnvFilter, fmt};
 
 /// Temporary re-exports to appease the linter
 pub use schema::*;
 
+use config::Config;
+
 fn main() -> ExitCode {
-   initialize_logger();
+   let config = match Config::parse() {
+      Ok(config) => config,
+      Err(error) => {
+         eprintln!("{error:#}");
+         return ExitCode::FAILURE;
+      },
+   };
+
+   initialize_logger(&config);
+
    return ExitCode::SUCCESS;
 }
 
 /// TODO(perf): could use non-blocking logger
-fn initialize_logger() {
-   let compact = env::var("COMPACT_LOG")
-      .unwrap_or_default()
-      .to_uppercase()
-      == "TRUE";
-
+fn initialize_logger(config: &Config) {
    let layer = fmt().pretty().with_env_filter(
       EnvFilter::try_from_default_env()
          .unwrap_or_else(|_| "backend=info".into()),
    );
 
-   if compact {
+   if config.compact_log {
       layer.compact().init();
    } else {
       layer.init();
