@@ -24,9 +24,10 @@ CREATE TABLE sessions (
    -- a cookie. Storing the hashed token means if this table is leaked, the 
    -- token cannot be used to authenticate.
    token_hash text NOT NULL UNIQUE,
-   -- The session expires at this timestamp.
+   -- When the session expires.
    expires_at timestamptz NOT NULL,
    created_at timestamptz NOT NULL DEFAULT now(),
+   -- When the session was last refreshed.
    updated_at timestamptz NOT NULL DEFAULT now(),
 
    CONSTRAINT sessions_valid_token_hash CHECK (

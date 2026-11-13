@@ -17,7 +17,9 @@ CREATE TABLE journal_entries (
 -- deleted, and can only be undone by a reversal journal entry.
 CREATE TABLE postings (
    id uuid PRIMARY KEY DEFAULT uuidv7(),
+   -- The journal entry this posting belongs to.
    journal_entry_id uuid NOT NULL REFERENCES journal_entries (id),
+   -- The account being credited or debited.
    account_id uuid NOT NULL REFERENCES accounts (id),
    -- The amount being credited or debited. Positive is a credit, negative is a debit.
    amount bigint NOT NULL CHECK (amount <> 0)
