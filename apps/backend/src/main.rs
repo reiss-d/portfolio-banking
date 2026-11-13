@@ -1,6 +1,11 @@
+mod schema;
+
 use std::{env, process::ExitCode};
 use tracing::trace;
 use tracing_subscriber::{EnvFilter, fmt};
+
+/// Temporary re-exports to appease the linter
+pub use schema::*;
 
 fn main() -> ExitCode {
    initialize_logger();
