@@ -1,8 +1,12 @@
 mod config;
 mod schema;
 
+use anyhow::{Context, Result};
+use sqlx::PgPool;
+use sqlx::postgres::PgPoolOptions;
 use std::process::ExitCode;
-use tracing::trace;
+use std::sync::Arc;
+use tracing::{error, trace};
 use tracing_subscriber::{EnvFilter, fmt};
 
 /// Temporary re-exports to appease the linter
@@ -10,10 +14,17 @@ pub use schema::*;
 
 use config::Config;
 
-fn main() -> ExitCode {
+pub struct App {
+   config: Arc<Config>,
+   db: PgPool,
+}
+
+#[tokio::main]
+async fn main() -> ExitCode {
    let config = match Config::parse() {
       Ok(config) => config,
       Err(error) => {
+         // Logger hasn't been initialized yet, so use `eprintln!` instead of `error!`.
          eprintln!("{error:#}");
          return ExitCode::FAILURE;
       },
@@ -21,7 +32,25 @@ fn main() -> ExitCode {
 
    initialize_logger(&config);
 
-   return ExitCode::SUCCESS;
+   return match connect(config).await {
+      Ok(_app) => ExitCode::SUCCESS,
+      Err(error) => {
+         error!("{error:#}");
+         ExitCode::FAILURE
+      },
+   };
+}
+
+async fn connect(config: Config) -> Result<App> {
+   let db = PgPoolOptions::new()
+      .max_connections(config.database_max_connections)
+      .connect(&config.database_url())
+      .await
+      .context(
+         "failed to connect to the database (have you run `pnpm db:up`?)",
+      )?;
+
+   return Ok(App { config: Arc::new(config), db });
 }
 
 /// TODO(perf): could use non-blocking logger
