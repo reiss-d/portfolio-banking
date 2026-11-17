@@ -9,7 +9,12 @@ CREATE TYPE transaction_kind AS ENUM (
 );
 
 -- The direction of a transaction.
-CREATE TYPE transaction_direction AS ENUM ('outgoing', 'incoming');
+CREATE TYPE transaction_direction AS ENUM (
+   -- The money is moving out of the account.
+   'outgoing',
+   -- The money is moving into the account.
+   'incoming'
+);
 
 -- The lifecycle of a transaction.
 CREATE TYPE transaction_status AS ENUM (
