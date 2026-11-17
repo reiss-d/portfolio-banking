@@ -32,12 +32,12 @@ pub struct Config {
    #[arg(long, env, hide_env_values = true)]
    pub database_url: Option<String>,
 
-   /// Maximum number of connections to the database.
-   #[arg(long, env)]
+   /// Maximum number of connections to the database. Defaults to 10.
+   #[arg(long, env, default_value_t = 10)]
    pub database_max_connections: u32,
 
    /// Use the compact log format (removes file and line numbers).
-   #[arg(long, env)]
+   #[arg(long, env, default_value_t = false)]
    pub compact_log: bool,
 }
 
