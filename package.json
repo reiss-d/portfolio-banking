@@ -8,7 +8,7 @@
       "backend:lint": "cargo clippy -p backend",
       "web:dev": "dotenv -- pnpm --filter web dev",
       "web:lint": "pnpm --filter web lint",
-      "db:up": "dotenv -- docker compose up --d --wait postgres",
+      "db:up": "dotenv -- docker compose up -d --wait postgres",
       "db:down": "dotenv -- docker compose down",
       "db:destroy": "dotenv -- docker compose down -v",
       "db:logs": "dotenv -- docker compose logs -f postgres",
