@@ -1,8 +1,11 @@
--- The kind of account:
---   1. user: A user owned account.
---   2. asset: The bank's own account for a single currency. It's involved in every
---      payment into or out of the bank.
-CREATE TYPE account_kind AS ENUM ('user', 'asset');
+-- The kind of account.
+CREATE TYPE account_kind AS ENUM (
+   -- A user owned account.
+   'user',
+   -- The bank's own account for a single currency. It's involved in every
+   -- payment into or out of the bank.
+   'asset'
+);
 
 -- Asset accounts are numbered 00000001-09999999. User accounts are numbered 10000000-99999999.
 CREATE SEQUENCE account_number_seq

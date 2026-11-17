@@ -2,6 +2,9 @@
 -- made up of two or more postings that must sum to zero. Entries cannot be
 -- deleted and can only be undone by creating a new reversal entry, this way
 -- we can always track the history of all transactions.
+--
+-- Entries are only created when a transaction is posted, therefore this table
+-- only records money movements that actually happen.
 CREATE TABLE journal_entries (
    id uuid PRIMARY KEY DEFAULT uuidv7(),
    currency currency_code NOT NULL,
