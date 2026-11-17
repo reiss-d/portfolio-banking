@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "apps/backend",
+  "crates/domain",
 ]
 
 [workspace.package]
