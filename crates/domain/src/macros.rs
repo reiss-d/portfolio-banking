@@ -1,6 +1,12 @@
 /// A newtype wrapper around a UUID.
+/// ```ignore
+/// define_id! {
+///    /// A user's unique identifier.
+///    UserId
+/// }
+/// ```
 macro_rules! define_id {
-   ($($(#[$meta:meta])* $name:ident),+ $(,)?) => {$(
+   ($(#[$meta:meta])* $name:ident) => {
       $(#[$meta])*
       #[derive(
          Debug,
@@ -66,7 +72,99 @@ macro_rules! define_id {
             return ::std::fmt::Display::fmt(&self.0, f);
          }
       }
-   )+};
+   };
 }
 
 pub(crate) use define_id;
+
+/// A newtype wrapper around a [`String`] that trims its input and checks that
+/// it's not empty and not longer than `max`.
+///
+/// ```ignore
+/// define_text! {
+///    /// A user's full name.
+///    FullName { label: "Full name",  max: 100 }
+/// }
+/// ```
+macro_rules! define_text {
+   (
+      $(#[$meta:meta])*
+      $name:ident {
+         label: $label:literal,
+         max: $max:expr $(,)?
+      }
+   ) => {
+      $(#[$meta])*
+      #[derive(
+         Debug,
+         Clone,
+         PartialEq,
+         Eq,
+         Hash,
+         ::serde::Serialize,
+         ::serde::Deserialize,
+         ::sqlx::Type,
+      )]
+      #[serde(transparent)]
+      #[sqlx(transparent)]
+      pub struct $name(String);
+
+      impl $name {
+         pub const MAX_LENGTH: usize = $max;
+
+         #[must_use]
+         pub fn as_str(&self) -> &str {
+            return &self.0;
+         }
+      }
+
+      impl TryFrom<String> for $name {
+         type Error = crate::ValidationError;
+
+         fn try_from(input: String) -> Result<Self, Self::Error> {
+            let text = input.trim();
+
+            if text.is_empty() {
+               return Err(crate::ValidationError::new(
+                  concat!($label, " can't be empty."),
+               ));
+            }
+
+            if text.chars().count() > Self::MAX_LENGTH {
+               return Err(crate::ValidationError::new(format!(
+                  concat!($label, " can't be longer than {} characters."),
+                  Self::MAX_LENGTH,
+               )));
+            }
+
+            // Only reallocate if input was trimmed.
+            let text =
+               if text.len() == input.len() { input } else { text.to_owned() };
+
+            return Ok(Self(text));
+         }
+      }
+
+      impl TryFrom<&str> for $name {
+         type Error = crate::ValidationError;
+
+         fn try_from(input: &str) -> Result<Self, Self::Error> {
+            return Self::try_from(input.to_owned());
+         }
+      }
+
+      impl AsRef<str> for $name {
+         fn as_ref(&self) -> &str {
+            return &self.0;
+         }
+      }
+
+      impl ::std::fmt::Display for $name {
+         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            return ::std::fmt::Display::fmt(&self.0, f);
+         }
+      }
+   };
+}
+
+pub(crate) use define_text;

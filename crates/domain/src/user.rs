@@ -8,9 +8,15 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use sqlx::prelude::Type;
 
-use crate::{ValidationError, macros::define_id};
+use crate::{
+   ValidationError,
+   macros::{define_id, define_text},
+};
 
-define_id!(UserId);
+define_id! {
+   /// A user's unique identifier.
+   UserId
+}
 
 /// A user of the bank.
 #[derive(Debug, Clone)]
@@ -70,51 +76,9 @@ impl AsRef<str> for Email {
    }
 }
 
-/// A user's full name.
-#[derive(
-   Debug, Display, Clone, PartialEq, Eq, Hash, Serialize, Deserialize, Type,
-)]
-#[serde(transparent)]
-#[sqlx(transparent)]
-pub struct FullName(String);
-
-impl FullName {
-   pub const MAX_LENGTH: usize = 100;
-
-   pub fn as_str(&self) -> &str {
-      return &self.0;
-   }
-}
-
-impl TryFrom<String> for FullName {
-   type Error = ValidationError;
-
-   fn try_from(input: String) -> Result<Self, Self::Error> {
-      let name = input.trim();
-
-      if name.is_empty() {
-         return Err(ValidationError::new("Full name can't be empty."));
-      }
-
-      if name.chars().count() > Self::MAX_LENGTH {
-         return Err(ValidationError::new(format!(
-            "Full name can't be longer than {} characters.",
-            Self::MAX_LENGTH,
-         )));
-      }
-
-      // Only reallocate if input was trimmed.
-      let text =
-         if name.len() == input.len() { input } else { name.to_owned() };
-
-      return Ok(Self(text));
-   }
-}
-
-impl AsRef<str> for FullName {
-   fn as_ref(&self) -> &str {
-      return &self.0;
-   }
+define_text! {
+   /// A user's full name.
+   FullName { label: "Full name", max: 100 }
 }
 
 /// A user's password.
@@ -176,6 +140,16 @@ mod tests {
       assert_eq!(email.as_str(), "alice@example.com");
       assert!(Email::try_from("alice").is_err());
       assert!(Email::try_from("@example.com").is_err());
+   }
+
+   #[test]
+   fn full_names_are_trimmed_and_bounded() {
+      let name =
+         FullName::try_from("  Alice Smith ".to_owned()).expect("valid");
+      assert_eq!(name.as_str(), "Alice Smith");
+      assert!(FullName::try_from("   ".to_owned()).is_err());
+      assert!(FullName::try_from("a".repeat(101)).is_err());
+      assert!(FullName::try_from("a".repeat(100)).is_ok());
    }
 
    #[test]
