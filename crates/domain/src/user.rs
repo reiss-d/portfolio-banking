@@ -7,9 +7,10 @@ use derive_more::Display;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
 use sqlx::prelude::Type;
-use uuid::Uuid;
 
-use crate::ValidationError;
+use crate::{ValidationError, macros::define_id};
+
+define_id!(UserId);
 
 /// A user of the bank.
 #[derive(Debug, Clone)]
@@ -17,65 +18,6 @@ pub struct User {
    pub id: UserId,
    pub email: Email,
    pub full_name: FullName,
-}
-
-/// A user's unique id.
-#[derive(
-   Debug,
-   Display,
-   Clone,
-   Copy,
-   PartialEq,
-   Eq,
-   PartialOrd,
-   Ord,
-   Hash,
-   Serialize,
-   Deserialize,
-   Type,
-)]
-#[serde(transparent)]
-#[sqlx(transparent)]
-pub struct UserId(Uuid);
-
-impl UserId {
-   pub const fn from_uuid(uuid: Uuid) -> Self {
-      return Self(uuid);
-   }
-
-   pub const fn into_uuid(self) -> Uuid {
-      return self.0;
-   }
-}
-
-impl From<Uuid> for UserId {
-   fn from(uuid: Uuid) -> Self {
-      return Self(uuid);
-   }
-}
-
-impl From<UserId> for Uuid {
-   fn from(id: UserId) -> Self {
-      return id.0;
-   }
-}
-
-impl TryFrom<String> for UserId {
-   type Error = ValidationError;
-
-   fn try_from(input: String) -> Result<Self, Self::Error> {
-      return Self::try_from(input.as_str());
-   }
-}
-
-impl TryFrom<&str> for UserId {
-   type Error = ValidationError;
-
-   fn try_from(input: &str) -> Result<Self, Self::Error> {
-      return Uuid::try_parse(input)
-         .map(Self)
-         .map_err(|e| ValidationError::new(format!("Invalid user ID: {e}")));
-   }
 }
 
 /// A user's email address.

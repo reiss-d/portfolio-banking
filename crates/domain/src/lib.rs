@@ -2,6 +2,7 @@
 
 pub mod currency;
 pub mod error;
+mod macros;
 pub mod user;
 
 pub use currency::*;
