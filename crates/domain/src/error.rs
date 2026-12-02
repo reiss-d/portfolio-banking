@@ -7,6 +7,6 @@ pub struct ValidationError(String);
 
 impl ValidationError {
    pub fn new(message: impl Into<String>) -> Self {
-      Self(message.into())
+      return Self(message.into());
    }
 }

@@ -18,12 +18,13 @@ pub enum CurrencyCode {
 }
 
 impl CurrencyCode {
+   #[must_use]
    pub const fn as_str(&self) -> &str {
-      match self {
+      return match self {
          Self::GBP => "GBP",
          Self::EUR => "EUR",
          Self::USD => "USD",
-      }
+      };
    }
 }
 
@@ -39,12 +40,12 @@ impl TryFrom<&str> for CurrencyCode {
    type Error = ValidationError;
 
    fn try_from(input: &str) -> Result<Self, Self::Error> {
-      match input {
+      return match input {
          "GBP" => Ok(Self::GBP),
          "EUR" => Ok(Self::EUR),
          "USD" => Ok(Self::USD),
          _ => Err(ValidationError::new("Invalid currency code.")),
-      }
+      };
    }
 }
 

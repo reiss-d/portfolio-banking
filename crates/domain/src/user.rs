@@ -37,6 +37,7 @@ pub struct Email(String);
 impl Email {
    pub const MAX_LENGTH: usize = 320;
 
+   #[must_use]
    pub fn as_str(&self) -> &str {
       return &self.0;
    }
@@ -91,6 +92,7 @@ impl Password {
 
    // This should be the only method that exposes the password.
    // DO NOT implement `AsRef<str>`.
+   #[must_use]
    pub fn expose(&self) -> &str {
       return &self.0;
    }
