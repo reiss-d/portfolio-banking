@@ -1,7 +1,9 @@
 //! The core types shared by all crates.
 
+pub mod currency;
 pub mod error;
-pub mod users;
+pub mod user;
 
+pub use currency::*;
 pub use error::*;
-pub use users::*;
+pub use user::*;

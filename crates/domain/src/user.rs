@@ -142,10 +142,6 @@ impl FullName {
    pub fn as_str(&self) -> &str {
       return &self.0;
    }
-
-   pub fn into_string(self) -> String {
-      return self.0;
-   }
 }
 
 impl TryFrom<String> for FullName {
