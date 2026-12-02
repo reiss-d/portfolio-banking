@@ -10,7 +10,9 @@ CREATE TABLE users (
 
    CONSTRAINT users_email_is_lowercase CHECK (email = lower(email)),
    CONSTRAINT users_email_format CHECK (email ~ '^[^@\s]+@[^@\s]+$'),
-   CONSTRAINT users_email_max_length CHECK (length(email) <= 320)
+   CONSTRAINT users_email_max_length CHECK (length(email) <= 320),
+   CONSTRAINT users_full_name_not_empty CHECK (full_name != ''),
+   CONSTRAINT users_full_name_max_length CHECK (length(full_name) <= 100)
 );
 
 CREATE UNIQUE INDEX idx_users_email ON users (email);

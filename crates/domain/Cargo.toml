@@ -9,6 +9,9 @@ workspace = true
 
 [dependencies]
 chrono = { workspace = true }
+derive_more = { workspace = true }
+regex = { workspace = true }
 serde = { workspace = true }
 sqlx = { workspace = true }
+thiserror = { workspace = true }
 uuid = { workspace = true }
