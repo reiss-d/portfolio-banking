@@ -158,7 +158,7 @@ mod tests {
    fn passwords_are_redacted() {
       let password =
          Password::try_from("some password".to_owned()).expect("valid");
-      assert_eq!(format!("{password:?}"), "Password(<redacted>)");
+      assert_eq!(format!("{password:?}"), "Password(<REDACTED>)");
       assert!(Password::try_from("short".to_owned()).is_err());
    }
 }
