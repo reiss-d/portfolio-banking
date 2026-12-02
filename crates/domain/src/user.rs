@@ -13,17 +13,17 @@ use crate::{
    macros::{define_id, define_text},
 };
 
-define_id! {
-   /// A user's unique identifier.
-   UserId
-}
-
 /// A user of the bank.
 #[derive(Debug, Clone)]
 pub struct User {
    pub id: UserId,
    pub email: Email,
    pub full_name: FullName,
+}
+
+define_id! {
+   /// A user's unique identifier.
+   UserId
 }
 
 /// A user's email address.
