@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::prelude::Type;
 
 use crate::{
-   CurrencyCode, UserId, ValidationError,
+   Amount, CurrencyCode, UserId, ValidationError,
    macros::{define_enum, define_id, define_text},
 };
 
@@ -32,9 +32,9 @@ pub struct Account {
    /// balance decreases (the bank holds more money) and vice versa.
    /// Asset balances are stored as negative because journal entries must sum to zero. So if
    /// a user account gets +100000, the asset account gets -100000.
-   pub balance: i64,
+   pub balance: Amount,
    /// Money reserved for outgoing transactions that are being screened or on hold.
-   pub reserved_amount: i64,
+   pub reserved_amount: Amount,
    pub created_at: DateTime<Utc>,
 }
 
