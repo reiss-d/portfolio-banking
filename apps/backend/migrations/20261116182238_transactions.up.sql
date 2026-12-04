@@ -99,7 +99,7 @@ CREATE TABLE transactions (
    transfer_id uuid REFERENCES transfers (id),
    -- Contains the unprocessed text an external transaction arrived with,
    -- e.g. `TST* AMAZON.COM *78923-NY`. Set if kind = 'external'.
-   raw_description text,
+   raw_description text CHECK (char_length(raw_description) BETWEEN 1 AND 150),
    -- The transaction this one reverses. Set if kind = 'reversal'.
    reverses_transaction_id uuid UNIQUE REFERENCES transactions (id),
    -- The time the hold expires, after which the transaction is declined as
