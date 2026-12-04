@@ -80,6 +80,95 @@ macro_rules! define_id {
 
 pub(crate) use define_id;
 
+/// A newtype wrapper around a [`String`] used as a unique identifier.
+///
+/// # Example
+///
+/// ```ignore
+/// define_string_id! {
+///    /// A category's unique identifier.
+///    CategoryId
+/// }
+/// ```
+macro_rules! define_string_id {
+   ($(#[$meta:meta])* $name:ident) => {
+      $(#[$meta])*
+      #[derive(
+         Debug,
+         Clone,
+         PartialEq,
+         Eq,
+         PartialOrd,
+         Ord,
+         Hash,
+         ::serde::Serialize,
+         ::serde::Deserialize,
+         ::sqlx::Type,
+      )]
+      #[serde(transparent)]
+      #[sqlx(transparent)]
+      pub struct $name(String);
+
+      impl $name {
+         #[must_use]
+         pub fn as_str(&self) -> &str {
+            return &self.0;
+         }
+      }
+
+      impl From<$name> for String {
+         fn from(id: $name) -> Self {
+            return id.0;
+         }
+      }
+
+      impl TryFrom<String> for $name {
+         type Error = crate::ValidationError;
+
+         fn try_from(input: String) -> Result<Self, Self::Error> {
+            if input.is_empty() {
+               return Err(crate::ValidationError::new(
+                  concat!(stringify!($name), " can't be empty."),
+               ));
+            }
+            if input.to_lowercase() != input {
+               return Err(crate::ValidationError::new(
+                  concat!(stringify!($name), " must be in lowercase."),
+               ));
+            }
+            if input.contains(char::is_whitespace) {
+               return Err(crate::ValidationError::new(
+                  concat!(stringify!($name), " can't contain whitespace."),
+               ));
+            }
+            return Ok(Self(input));
+         }
+      }
+
+      impl TryFrom<&str> for $name {
+         type Error = crate::ValidationError;
+
+         fn try_from(input: &str) -> Result<Self, Self::Error> {
+            return Self::try_from(input.to_owned());
+         }
+      }
+
+      impl AsRef<str> for $name {
+         fn as_ref(&self) -> &str {
+            return &self.0;
+         }
+      }
+
+      impl ::std::fmt::Display for $name {
+         fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+            return ::std::fmt::Display::fmt(&self.0, f);
+         }
+      }
+   };
+}
+
+pub(crate) use define_string_id;
+
 /// A newtype wrapper around a [`String`] that trims its input and checks that
 /// it's not empty and not longer than `max`.
 ///
