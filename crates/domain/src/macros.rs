@@ -1,4 +1,7 @@
 /// A newtype wrapper around a UUID.
+///
+/// # Example
+///
 /// ```ignore
 /// define_id! {
 ///    /// A user's unique identifier.
@@ -79,6 +82,8 @@ pub(crate) use define_id;
 
 /// A newtype wrapper around a [`String`] that trims its input and checks that
 /// it's not empty and not longer than `max`.
+///
+/// # Example
 ///
 /// ```ignore
 /// define_text! {
@@ -168,3 +173,57 @@ macro_rules! define_text {
 }
 
 pub(crate) use define_text;
+
+/// Defines an enum that maps to the Postgres enum type `$type_name`.
+///
+/// # Example
+///
+/// ```ignore
+/// define_enum!(
+///    "account_kind",
+///    /// The kind of bank account.
+///    pub enum AccountKind {
+///       /// A user owned account.
+///       User,
+///       /// The bank's own account for a single currency.
+///       Asset,
+///    }
+/// );
+/// ```
+macro_rules! define_enum {
+   (
+      $type_name:literal,
+      $(#[$meta:meta])*
+      $vis:vis enum $name:ident {
+         $(
+            $(#[$variant_meta:meta])*
+            $variant:ident
+         ),+ $(,)?
+      }
+   ) => {
+      $(#[$meta])*
+      #[derive(
+         Debug,
+         ::derive_more::Display,
+         Clone,
+         Copy,
+         PartialEq,
+         Eq,
+         Hash,
+         ::serde::Serialize,
+         ::serde::Deserialize,
+         ::sqlx::Type,
+      )]
+      #[sqlx(type_name = $type_name, rename_all = "snake_case")]
+      #[serde(rename_all = "snake_case")]
+      #[display(rename_all = "snake_case")]
+      $vis enum $name {
+         $(
+            $(#[$variant_meta])*
+            $variant,
+         )+
+      }
+   };
+}
+
+pub(crate) use define_enum;

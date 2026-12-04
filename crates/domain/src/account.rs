@@ -5,13 +5,8 @@ use sqlx::prelude::Type;
 
 use crate::{
    CurrencyCode, UserId, ValidationError,
-   macros::{define_id, define_text},
+   macros::{define_enum, define_id, define_text},
 };
-
-define_id! {
-   /// A bank account's unique identifier.
-   AccountId
-}
 
 /// A user owned or asset bank account.
 #[derive(Debug, Clone)]
@@ -54,19 +49,22 @@ impl Account {
    }
 }
 
-/// The kind of bank account.
-#[derive(
-   Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type,
-)]
-#[sqlx(type_name = "account_kind", rename_all = "snake_case")]
-#[serde(rename_all = "snake_case")]
-pub enum AccountKind {
-   /// A user owned account.
-   User,
-   /// The bank's own account for a single currency. It's involved in every
-   /// payment into or out of the bank.
-   Asset,
+define_id! {
+   /// A bank account's unique identifier.
+   AccountId
 }
+
+define_enum!(
+   "account_kind",
+   /// The kind of bank account.
+   pub enum AccountKind {
+      /// A user owned account.
+      User,
+      /// The bank's own account for a single currency. It's involved in every
+      /// payment into or out of the bank.
+      Asset,
+   }
+);
 
 /// The entity that owns the account.
 ///
