@@ -14,6 +14,7 @@
       "db:logs": "dotenv -- docker compose logs -f postgres",
       "db:psql": "dotenv -- docker compose exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'",
       "db:reset": "dotenv -- sqlx database reset -y  --source crates/store/migrations",
+      "db:fresh": "pnpm db:destroy && pnpm db:up && pnpm db:migrate",
       "db:migrate": "dotenv -- sqlx migrate run  --source crates/store/migrations",
       "db:migrate:revert": "dotenv -- sqlx migrate revert  --source crates/store/migrations",
       "db:migrate:info": "dotenv -- sqlx migrate info  --source crates/store/migrations",
