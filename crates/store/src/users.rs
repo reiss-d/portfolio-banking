@@ -1,7 +1,5 @@
-//! Users and the details they sign in with.
-
 use domain::{Email, FullName, Moment, User, UserCredentials, UserId};
-use sqlx::{PgExecutor, PgTransaction};
+use sqlx::PgExecutor;
 
 use crate::DatabaseErrorExt;
 
