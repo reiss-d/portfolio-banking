@@ -158,9 +158,15 @@ CREATE TABLE transactions (
    )
 );
 
+-- Transactions are sorted by account and ID in descending order.
 CREATE INDEX idx_transactions_account_id ON transactions (account_id, id DESC);
+-- Transactions with an idempotency key must be unique per account.
+CREATE UNIQUE INDEX idx_transactions_idempotency_key
+   ON transactions (account_id, idempotency_key)
+   WHERE idempotency_key IS NOT NULL;
+-- Allows a transfer to look up the transactions involved.
 CREATE INDEX idx_transactions_transfer_id ON transactions (transfer_id);
 -- A background worker will scan for transactions that are not finalised.
-CREATE INDEX idx_transactions_open ON transactions (status) WHERE status IN (
-   'screening', 'on_hold'
-);
+CREATE INDEX idx_transactions_open
+   ON transactions (status)
+   WHERE status IN ('screening', 'on_hold');
