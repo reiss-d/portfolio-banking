@@ -1,0 +1,13 @@
+[package]
+name = "store"
+version = "1.0.0"
+edition.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+domain = { path = "../domain" }
+sqlx.workspace = true
+thiserror.workspace = true
