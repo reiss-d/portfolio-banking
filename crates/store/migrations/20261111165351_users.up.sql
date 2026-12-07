@@ -15,8 +15,6 @@ CREATE TABLE users (
    CONSTRAINT users_full_name_max_length CHECK (length(full_name) <= 100)
 );
 
-CREATE UNIQUE INDEX idx_users_email ON users (email);
-
 -- Users login sessions.
 CREATE TABLE sessions (
    id uuid PRIMARY KEY DEFAULT uuidv7(),
