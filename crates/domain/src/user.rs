@@ -132,6 +132,13 @@ impl Debug for Password {
    }
 }
 
+/// A user with their password hash.
+#[derive(Debug, Clone)]
+pub struct UserCredentials {
+   pub user: User,
+   pub password_hash: String,
+}
+
 #[cfg(test)]
 mod tests {
    use super::*;
