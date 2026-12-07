@@ -1,6 +1,7 @@
 use chrono::{DateTime, TimeDelta, Utc};
 use domain::{Email, FullName, Moment, User, UserId};
 use sqlx::PgExecutor;
+use uuid::Uuid;
 
 /// Creates a new session for the given user and returns the expiry time.
 pub async fn create<'c>(
@@ -10,12 +11,15 @@ pub async fn create<'c>(
    user: UserId,
    duration: TimeDelta,
 ) -> sqlx::Result<DateTime<Utc>> {
+   // TODO(refactor): Do we require a dedicated session ID type, probably not?
+   let id: Uuid = at.new_id();
    let now = at.time;
    let expires_at = now + duration;
 
    return sqlx::query!(
-      "INSERT INTO sessions (token_hash, user_id, expires_at, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5)",
+      "INSERT INTO sessions (id, token_hash, user_id, expires_at, created_at, updated_at)
+       VALUES ($1, $2, $3, $4, $5, $6)",
+      id as _,
       token_hash,
       user as _,
       expires_at,
