@@ -13,11 +13,11 @@
       "db:destroy": "dotenv -- docker compose down -v",
       "db:logs": "dotenv -- docker compose logs -f postgres",
       "db:psql": "dotenv -- docker compose exec postgres sh -c 'psql -U \"$POSTGRES_USER\" -d \"$POSTGRES_DB\"'",
-      "db:reset": "dotenv -- sqlx database reset -y --source apps/backend/migrations",
-      "db:migrate": "dotenv -- sqlx migrate run --source apps/backend/migrations",
-      "db:migrate:revert": "dotenv -- sqlx migrate revert --source apps/backend/migrations",
-      "db:migrate:info": "dotenv -- sqlx migrate info --source apps/backend/migrations",
-      "db:migrate:add": "dotenv -- sqlx migrate add --reversible --source apps/backend/migrations"
+      "db:reset": "dotenv -- sqlx database reset -y  --source crates/store/migrations",
+      "db:migrate": "dotenv -- sqlx migrate run  --source crates/store/migrations",
+      "db:migrate:revert": "dotenv -- sqlx migrate revert  --source crates/store/migrations",
+      "db:migrate:info": "dotenv -- sqlx migrate info  --source crates/store/migrations",
+      "db:migrate:add": "dotenv -- sqlx migrate add --reversible  --source crates/store/migrations"
    },
    "dependencies": {
       "dotenv-cli": "^11.1.0"
