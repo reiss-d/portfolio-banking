@@ -4,7 +4,7 @@ use sqlx::prelude::Type;
 use uuid::Uuid;
 
 use crate::{
-   AccountId, Amount, CurrencyCode,
+   AccountId, Amount, CurrencyCode, PostingId,
    macros::{define_enum, define_id, define_string_id, define_text},
 };
 
@@ -59,7 +59,7 @@ pub struct Transaction {
    pub declined_at: Option<DateTime<Utc>>,
    /// The posting that recorded this transaction in the ledger.
    /// Set if status = 'posted'.
-   pub posting_id: Option<Uuid>,
+   pub posting_id: Option<PostingId>,
    /// When the transaction posted. Set if status = 'posted'.
    pub posted_at: Option<DateTime<Utc>>,
    /// The category the user manually set for this transaction, overriding
