@@ -47,6 +47,9 @@ pub trait ClockMoment: Debug + Send + Sync {
 #[derive(Debug, Clone)]
 pub struct Moment {
    pub time: DateTime<Utc>,
+   // Moment will be used in many places, therefore using dyn is preferred over
+   // a generic type as it would require every function using Moment to have an
+   // additional generic parameter.
    clock: Arc<dyn Clock>,
 }
 
