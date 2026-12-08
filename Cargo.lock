@@ -1243,8 +1243,10 @@ dependencies = [
 name = "services"
 version = "1.0.0"
 dependencies = [
+ "anyhow",
  "argon2",
  "chrono",
+ "clap",
  "domain",
  "sqlx",
  "store",
