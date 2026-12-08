@@ -1240,6 +1240,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "services"
+version = "1.0.0"
+dependencies = [
+ "argon2",
+ "chrono",
+ "domain",
+ "sqlx",
+ "store",
+ "thiserror",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
 name = "sha1"
 version = "0.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"

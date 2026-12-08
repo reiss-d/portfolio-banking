@@ -3,6 +3,7 @@ resolver = "3"
 members = [
   "apps/backend",
   "crates/domain",
+  "crates/services",
   "crates/store",
 ]
 
