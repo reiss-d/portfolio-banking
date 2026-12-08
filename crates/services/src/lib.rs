@@ -3,6 +3,7 @@
 //! Owns the database transactions that will interact with the database via the
 //! `store` crate.
 
+pub mod auth;
 pub mod config;
 pub mod state;
 
