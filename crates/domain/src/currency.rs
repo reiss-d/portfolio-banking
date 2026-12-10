@@ -160,6 +160,11 @@ impl Amount {
    pub const fn is_positive(self) -> bool {
       return self.0 > 0;
    }
+
+   /// Returns `true` if the amount is zero.
+   pub const fn is_zero(self) -> bool {
+      return self.0 == 0;
+   }
 }
 
 /// NOTE: This panics on `i64::MIN` and for this project it can be ignored

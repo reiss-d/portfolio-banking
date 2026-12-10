@@ -7,6 +7,7 @@
 -- only records money movements that actually happen.
 CREATE TABLE journal_entries (
    id uuid PRIMARY KEY DEFAULT uuidv7(),
+   -- The kind of currency being moved.
    currency currency_code NOT NULL,
    -- Set if this entry reverses a previous entry.
    reverses_id uuid UNIQUE REFERENCES journal_entries (id),
