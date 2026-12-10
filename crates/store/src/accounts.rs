@@ -13,7 +13,6 @@ pub async fn create<'c>(
    currency: CurrencyCode,
 ) -> sqlx::Result<Account> {
    let id: AccountId = at.new_id();
-
    let account_number = sqlx::query_scalar!(
       r#"INSERT INTO accounts (id, kind, user_id, name, currency, created_at)
          VALUES ($1, $2, $3, $4, $5, $6)
