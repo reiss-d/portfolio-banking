@@ -1,8 +1,10 @@
 use anyhow::{Result, anyhow};
+use chrono::TimeDelta;
 use clap::{
    Parser,
    error::{ContextKind, ContextValue, Error, ErrorKind},
 };
+use domain::Amount;
 
 // NOTE: `RUST_<FLAG>` environment variables must be set in the shell before
 // running the application and therefore are not supported here.
@@ -35,6 +37,24 @@ pub struct Config {
    /// Maximum number of connections to the database. Defaults to 10.
    #[arg(long, env, default_value_t = 10)]
    pub database_max_connections: u32,
+
+   /// The initial deposit for a new account (minor units). Defaults to 5000.
+   #[arg(
+      long,
+      env,
+      default_value_t = Amount::from_minor(5000),
+      value_parser = parse_initial_deposit
+   )]
+   pub initial_deposit_amount: Amount,
+
+   /// The duration of a session (days). Defaults to 7.
+   #[arg(
+      long,
+      env, 
+      default_value_t = TimeDelta::days(7), 
+      value_parser = parse_session_ttl
+   )]
+   pub session_ttl_days: TimeDelta,
 
    /// Use the compact log format (removes file and line numbers).
    #[arg(long, env, default_value_t = false)]
@@ -71,6 +91,28 @@ impl Config {
          )
       });
    }
+}
+
+fn parse_initial_deposit(input: &str) -> Result<Amount, String> {
+   let amount = input
+      .parse()
+      .map_err(|error| format!("{error}"))?;
+
+   if amount < 0 {
+      return Err("The amount cannot be negative.".to_owned());
+   }
+   return Ok(Amount::from_minor(amount));
+}
+
+fn parse_session_ttl(input: &str) -> Result<TimeDelta, String> {
+   let ttl: u8 = input
+      .parse()
+      .map_err(|error| format!("{error}"))?;
+
+   if ttl == 0 {
+      return Err("The session TTL cannot be zero.".to_owned());
+   }
+   return Ok(TimeDelta::days(ttl as i64));
 }
 
 /// Describes each missing required value, naming both the argument and the
