@@ -138,3 +138,10 @@ define_text! {
    /// A bank account's name.
    AccountName { label: "Account name", max: 50 }
 }
+
+impl Default for AccountName {
+   fn default() -> Self {
+      return Self::try_from("Current")
+         .expect("Current is a valid account name");
+   }
+}

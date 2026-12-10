@@ -3,6 +3,7 @@ use std::{
    sync::LazyLock,
 };
 
+use chrono::{DateTime, Utc};
 use derive_more::Display;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
@@ -137,6 +138,27 @@ impl Debug for Password {
 pub struct UserCredentials {
    pub user: User,
    pub password_hash: String,
+}
+
+/// A user's session.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Session {
+   /// The un-hashed session token.
+   pub token: String,
+   /// When the session expires.
+   pub expires_at: DateTime<Utc>,
+}
+
+/// Redacts the un-hashed session token for logging.
+impl Debug for Session {
+   fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+      return f
+         .debug_struct("Session")
+         .field("token", &"<REDACTED>")
+         .field("expires_at", &self.expires_at)
+         .finish();
+   }
 }
 
 #[cfg(test)]
