@@ -18,7 +18,8 @@
       "db:migrate": "dotenv -- sqlx migrate run  --source crates/store/migrations",
       "db:migrate:revert": "dotenv -- sqlx migrate revert  --source crates/store/migrations",
       "db:migrate:info": "dotenv -- sqlx migrate info  --source crates/store/migrations",
-      "db:migrate:add": "dotenv -- sqlx migrate add --reversible  --source crates/store/migrations"
+      "db:migrate:add": "dotenv -- sqlx migrate add --reversible  --source crates/store/migrations",
+      "test": "dotenv -- cargo test --features test-util"
    },
    "dependencies": {
       "dotenv-cli": "^11.1.0"
