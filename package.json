@@ -4,6 +4,8 @@
    "type": "module",
    "scripts": {
       "setup": "node scripts/setup.mjs",
+      "test": "dotenv -- cargo test --features test-util",
+      "seed": "dotenv -- cargo run -p backend -- seed",
       "backend:dev": "dotenv -- cargo run -p backend",
       "backend:lint": "dotenv -- cargo clippy -p backend",
       "web:dev": "dotenv -- pnpm --filter web dev",
@@ -18,8 +20,7 @@
       "db:migrate": "dotenv -- sqlx migrate run  --source crates/store/migrations",
       "db:migrate:revert": "dotenv -- sqlx migrate revert  --source crates/store/migrations",
       "db:migrate:info": "dotenv -- sqlx migrate info  --source crates/store/migrations",
-      "db:migrate:add": "dotenv -- sqlx migrate add --reversible  --source crates/store/migrations",
-      "test": "dotenv -- cargo test --features test-util"
+      "db:migrate:add": "dotenv -- sqlx migrate add --reversible  --source crates/store/migrations"
    },
    "dependencies": {
       "dotenv-cli": "^11.1.0"

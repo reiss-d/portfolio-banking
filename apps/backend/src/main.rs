@@ -1,40 +1,42 @@
-mod auth;
-mod config;
-mod schema;
-
-use anyhow::{Context, Result};
-use sqlx::PgPool;
-use sqlx::postgres::PgPoolOptions;
+use clap::{Parser, Subcommand};
+use domain::SystemClock;
+use services::{AppState, config::Config};
 use std::process::ExitCode;
 use std::sync::Arc;
-use tracing::{error, trace};
+use tracing::{error, info, trace};
 use tracing_subscriber::{EnvFilter, fmt};
 
-/// Temporary re-exports to appease the linter
-pub use schema::*;
+#[derive(Parser)]
+#[command(about = "The banking ledger's backend cli tool.")]
+struct Cli {
+   #[command(subcommand)]
+   command: Command,
+}
 
-use config::Config;
+impl Cli {
+   const fn config(&self) -> &Config {
+      match &self.command {
+         Command::Serve(config) | Command::Seed(config) => config,
+      }
+   }
+}
 
-pub struct App {
-   config: Arc<Config>,
-   db: PgPool,
+#[derive(Subcommand)]
+enum Command {
+   /// Run the API server.
+   Serve(Config),
+   /// Seed the database with demo data.
+   Seed(Config),
 }
 
 #[tokio::main]
 async fn main() -> ExitCode {
-   let config = match Config::parse() {
-      Ok(config) => config,
-      Err(error) => {
-         // Logger hasn't been initialized yet, so use `eprintln!` instead of `error!`.
-         eprintln!("{error:#}");
-         return ExitCode::FAILURE;
-      },
-   };
+   let cli = Cli::parse();
 
-   initialize_logger(&config);
+   initialize_logger(cli.config());
 
-   return match connect(config).await {
-      Ok(_app) => ExitCode::SUCCESS,
+   return match run(cli).await {
+      Ok(()) => ExitCode::SUCCESS,
       Err(error) => {
          error!("{error:#}");
          ExitCode::FAILURE
@@ -42,16 +44,26 @@ async fn main() -> ExitCode {
    };
 }
 
-async fn connect(config: Config) -> Result<App> {
-   let db = PgPoolOptions::new()
-      .max_connections(config.database_max_connections)
-      .connect(&config.database_url())
-      .await
-      .context(
-         "failed to connect to the database (have you run `pnpm db:up`?)",
-      )?;
+async fn run(cli: Cli) -> anyhow::Result<()> {
+   return match cli.command {
+      Command::Serve(config) => {
+         info!("Serving the API server...");
 
-   return Ok(App { config: Arc::new(config), db });
+         let clock = Arc::new(SystemClock::new());
+         let _state = AppState::connect(config, clock).await?;
+
+         // TODO: serve the API server.
+
+         Ok(())
+      },
+      Command::Seed(config) => {
+         info!("Seeding the database...");
+         services::seed::run(config).await?;
+
+         info!("Successfully seeded the database.");
+         Ok(())
+      },
+   };
 }
 
 /// TODO(perf): could use non-blocking logger

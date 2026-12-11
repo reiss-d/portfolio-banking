@@ -12,9 +12,14 @@ anyhow = { workspace = true }
 argon2 = { workspace = true }
 chrono = { workspace = true }
 clap = { workspace = true }
+domain = { path = "../../crates/domain" }
 serde = { workspace = true }
+services = { path = "../../crates/services", features = ["seed"] }
 sqlx = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 uuid = { workspace = true }
+
+[dev-dependencies]
+domain = { path = "../../crates/domain", features = ["test-util"] }

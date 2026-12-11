@@ -3,6 +3,7 @@ use domain::Clock;
 use sqlx::PgPool;
 use sqlx::postgres::PgPoolOptions;
 use std::sync::Arc;
+use tracing::info;
 
 use crate::Config;
 
@@ -23,6 +24,8 @@ impl AppState {
          .context(
             "failed to connect to the database (have you run `pnpm db:up`?)",
          )?;
+
+      info!("Successfully connected to the database.");
 
       // TODO(fix): any data (that is defined in rust code) that can change
       // (such as new currencies being added) should be synced with the

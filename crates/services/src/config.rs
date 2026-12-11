@@ -112,7 +112,7 @@ fn parse_session_ttl(input: &str) -> Result<TimeDelta, String> {
    if ttl == 0 {
       return Err("The session TTL cannot be zero.".to_owned());
    }
-   return Ok(TimeDelta::days(ttl as i64));
+   return Ok(TimeDelta::days(i64::from(ttl)));
 }
 
 /// Describes each missing required value, naming both the argument and the
