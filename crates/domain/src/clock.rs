@@ -95,7 +95,7 @@ fn new_id(context: &ContextV7, at: DateTime<Utc>) -> Uuid {
    ));
 }
 
-#[cfg(any(test, feature = "test-util"))]
+#[cfg(any(test, feature = "test-util", feature = "seed"))]
 mod fake_clock {
    use chrono::TimeDelta;
 
@@ -149,7 +149,7 @@ mod fake_clock {
    }
 }
 
-#[cfg(any(test, feature = "test-util"))]
+#[cfg(any(test, feature = "test-util", feature = "seed"))]
 pub use fake_clock::FakeClock;
 
 #[cfg(test)]

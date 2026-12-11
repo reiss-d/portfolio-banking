@@ -5,7 +5,7 @@ edition.workspace = true
 publish = false
 
 [features]
-seed = ["domain/test-util"]
+seed = ["domain/seed"]
 
 [lints]
 workspace = true
