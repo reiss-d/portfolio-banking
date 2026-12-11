@@ -7,5 +7,8 @@ pub mod auth;
 pub mod config;
 pub mod state;
 
+#[cfg(feature = "seed")]
+pub mod seed;
+
 pub use config::*;
 pub use state::*;
