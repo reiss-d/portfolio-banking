@@ -95,7 +95,7 @@ fn new_id(context: &ContextV7, at: DateTime<Utc>) -> Uuid {
    ));
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-util"))]
 mod fake_clock {
    use chrono::TimeDelta;
 
@@ -114,7 +114,7 @@ mod fake_clock {
    }
 
    impl FakeClock {
-      pub fn new(now: DateTime<Utc>) -> Self {
+      pub const fn new(now: DateTime<Utc>) -> Self {
          return Self {
             state: Mutex::new(State { now, context: ContextV7::new() }),
          };
@@ -149,7 +149,7 @@ mod fake_clock {
    }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-util"))]
 pub use fake_clock::FakeClock;
 
 #[cfg(test)]

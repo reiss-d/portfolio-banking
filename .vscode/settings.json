@@ -27,11 +27,11 @@
       "editor.defaultFormatter": "dprint.dprint"
    },
    "js/ts.tsdk.path": "node_modules/typescript/lib",
-   "rust-analyzer.check.command": "clippy"
-   // "rust-analyzer.cargo.features": [
-   //    "some_feature"
-   // ], // uncomment if needed
-   // "rust-analyzer.check.features": [
-   //    "some_feature"
-   // ], // uncomment if needed
+   "rust-analyzer.check.command": "clippy",
+   "rust-analyzer.cargo.features": [
+      "test-util",
+   ],
+   "rust-analyzer.check.features": [
+      "test-util",
+   ],
 }
