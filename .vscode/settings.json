@@ -28,12 +28,5 @@
    },
    "js/ts.tsdk.path": "node_modules/typescript/lib",
    "rust-analyzer.check.command": "clippy",
-   "rust-analyzer.cargo.features": [
-      "test-util",
-      "seed"
-   ],
-   "rust-analyzer.check.features": [
-      "test-util",
-      "seed"
-   ],
+   "rust-analyzer.cargo.features": "all"
 }
