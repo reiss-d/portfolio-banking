@@ -33,7 +33,7 @@ CREATE TABLE sessions (
    CONSTRAINT sessions_valid_token_hash CHECK (
       token_hash ~ '^[a-fA-F0-9]{64}$'
    ),
-   CONSTRAINT sessions_valid_expiry CHECK (expires_at > now())
+   CONSTRAINT sessions_valid_expiry CHECK (expires_at > updated_at)
 );
 
 CREATE INDEX idx_sessions_user_id ON sessions (user_id);
