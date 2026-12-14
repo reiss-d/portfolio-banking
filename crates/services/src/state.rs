@@ -34,3 +34,29 @@ impl AppState {
       return Ok(Self { config: Arc::new(config), clock, db });
    }
 }
+
+#[cfg(test)]
+mod test_state {
+   use super::*;
+   use crate::seed::{TestUsers, seed_test_users};
+   use domain::SystemClock;
+
+   impl AppState {
+      /// Initializes a database for testing with the system clock.
+      pub async fn init_test(db: PgPool) -> anyhow::Result<(Self, TestUsers)> {
+         return Self::init_test_w_clock(db, Arc::new(SystemClock::new()))
+            .await;
+      }
+
+      /// Initializes a database for testing with a the provided clock.
+      pub async fn init_test_w_clock<C: Clock + 'static>(
+         db: PgPool,
+         clock: Arc<C>,
+      ) -> anyhow::Result<(Self, TestUsers)> {
+         let state = Self { config: Arc::new(Config::parse()?), clock, db };
+         let users = seed_test_users(&state).await?;
+
+         return Ok((state, users));
+      }
+   }
+}

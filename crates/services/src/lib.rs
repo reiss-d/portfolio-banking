@@ -7,7 +7,7 @@ pub mod auth;
 pub mod config;
 pub mod state;
 
-#[cfg(feature = "seed")]
+#[cfg(any(test, feature = "seed"))]
 pub mod seed;
 
 pub use config::*;
