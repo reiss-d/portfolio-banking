@@ -17,6 +17,9 @@ pub struct AppState {
 impl AppState {
    /// Connects to the database and syncs any changed data.
    pub async fn connect(config: Config, clock: Arc<dyn Clock>) -> Result<Self> {
+      // NOTE: This function will not be run in tests using sqlx::test since it
+      // provides the database as an argument.
+
       let db = PgPoolOptions::new()
          .max_connections(config.database_max_connections)
          .connect(&config.database_url())
@@ -30,6 +33,10 @@ impl AppState {
       // TODO(fix): any data (that is defined in rust code) that can change
       // (such as new currencies being added) should be synced with the
       // database here.
+
+      // Migrations should be run here rather than relying on them being
+      // run manually using pnpm.
+      store::MIGRATOR.run(&db).await?;
 
       return Ok(Self { config: Arc::new(config), clock, db });
    }
