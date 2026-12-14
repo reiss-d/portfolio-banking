@@ -7,7 +7,7 @@ use chrono::{DateTime, Utc};
 use derive_more::Display;
 use regex::Regex;
 use serde::{Deserialize, Serialize};
-use sqlx::prelude::Type;
+use sqlx::prelude::{FromRow, Type};
 
 use crate::{
    ValidationError,
@@ -15,7 +15,7 @@ use crate::{
 };
 
 /// A user of the bank.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, FromRow)]
 pub struct User {
    pub id: UserId,
    pub email: Email,
@@ -134,8 +134,9 @@ impl Debug for Password {
 }
 
 /// A user with their password hash.
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, FromRow)]
 pub struct UserCredentials {
+   #[sqlx(flatten)]
    pub user: User,
    pub password_hash: String,
 }
