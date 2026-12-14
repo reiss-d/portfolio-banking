@@ -72,10 +72,17 @@ mod seed_tests {
 
    pub const TEST_USERS: &[(&str, &str, &str)] = DEMO_USERS;
 
+   #[allow(clippy::missing_panics_doc)]
    pub async fn seed_test_users(state: &AppState) -> anyhow::Result<TestUsers> {
       // NOTE: For now test users are the same as the demo users, however this
       // may change in the future.
-      return seed_users(state).await;
+      let users = seed_users(state).await?;
+
+      assert!(
+         users.len() == TEST_USERS.len(),
+         "seeding test users should always return every test user"
+      );
+      return Ok(users);
    }
 
    #[allow(clippy::missing_panics_doc)]
