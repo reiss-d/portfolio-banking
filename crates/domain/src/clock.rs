@@ -120,6 +120,11 @@ mod fake_clock {
          };
       }
 
+      /// Creates a new clock that starts at the given number of days ago.
+      pub fn new_days_ago(days: u32) -> Self {
+         return Self::new(Utc::now() - TimeDelta::days(i64::from(days)));
+      }
+
       /// Sets the current time.
       pub fn set(&self, now: DateTime<Utc>) {
          *lock(&self.state) = State { now, context: ContextV7::new() };
