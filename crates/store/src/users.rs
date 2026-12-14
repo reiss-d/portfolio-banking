@@ -64,13 +64,22 @@ pub async fn credentials<'c>(
    db: impl PgExecutor<'c>,
    email: &Email,
 ) -> sqlx::Result<Option<UserCredentials>> {
-   let user: Option<UserCredentials> = sqlx::query_as(
-      r"SELECT id, email, full_name, password_hash
-        FROM users 
-        WHERE email = $1",
+   let row = sqlx::query!(
+      r#"SELECT id AS "id: UserId", email AS "email: Email",
+                full_name AS "full_name: FullName", password_hash
+         FROM users
+         WHERE email = $1"#,
+      email as _,
    )
-   .bind(email)
    .fetch_optional(db)
    .await?;
-   return Ok(user);
+
+   return Ok(row.map(|row| UserCredentials {
+      user: User {
+         id: row.id,
+         email: row.email,
+         full_name: row.full_name,
+      },
+      password_hash: row.password_hash,
+   }));
 }
