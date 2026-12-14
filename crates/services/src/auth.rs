@@ -78,14 +78,14 @@ pub async fn sign_up(
 pub async fn sign_in(
    state: &AppState,
    email: &Email,
-   password: String,
+   password: &Password,
 ) -> AuthResult<(User, Session)> {
    let UserCredentials { user, password_hash } =
       store::users::credentials(&state.db, email)
          .await?
          .ok_or(AuthError::InvalidCredentials)?;
 
-   if !verify_password(&password, &password_hash)? {
+   if !verify_password(password.expose(), &password_hash)? {
       return Err(AuthError::InvalidCredentials);
    }
 
