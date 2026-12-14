@@ -4,8 +4,8 @@ use domain::{
 };
 use sqlx::PgExecutor;
 
-/// Creates an account for a user.
-pub async fn create<'c>(
+/// Inserts a new account for a user.
+pub async fn insert<'c>(
    db: impl PgExecutor<'c>,
    at: &Moment,
    user: UserId,

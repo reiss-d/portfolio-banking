@@ -11,8 +11,8 @@ pub enum CreateUserError {
    Database(#[from] sqlx::Error),
 }
 
-/// Creates a new user.
-pub async fn create<'c>(
+/// Inserts a new user.
+pub async fn insert<'c>(
    db: impl PgExecutor<'c>,
    at: &Moment,
    email: &Email,

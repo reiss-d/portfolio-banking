@@ -46,10 +46,10 @@ pub async fn sign_up(
 
    // Create the new user.
    let user =
-      store::users::create(&mut *tx, &at, &email, &full_name, &password_hash)
+      store::users::insert(&mut *tx, &at, &email, &full_name, &password_hash)
          .await?;
    // Create their first account.
-   let account = store::accounts::create(
+   let account = store::accounts::insert(
       &mut *tx,
       &at,
       user.id,
@@ -115,7 +115,7 @@ async fn create_session<'c>(
    user: UserId,
 ) -> sqlx::Result<Session> {
    let token = generate_session_token();
-   let expires_at = store::sessions::create(
+   let expires_at = store::sessions::insert(
       db,
       at,
       &hash_session_token(&token),

@@ -3,8 +3,8 @@ use domain::{Email, FullName, Moment, User, UserId};
 use sqlx::PgExecutor;
 use uuid::Uuid;
 
-/// Creates a new session for the given user and returns the expiry time.
-pub async fn create<'c>(
+/// Inserts a new session for the given user and returns the expiry time.
+pub async fn insert<'c>(
    db: impl PgExecutor<'c>,
    at: &Moment,
    token_hash: &str,
