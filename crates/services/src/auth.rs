@@ -206,6 +206,23 @@ mod tests {
    use crate::seed::get_test_user_password;
 
    #[sqlx::test(migrator = "MIGRATOR")]
+   async fn sign_up_with_valid_credentials(db: PgPool) -> Result<()> {
+      let (state, _) = AppState::init_test(db).await?;
+
+      let email = Email::try_from("test-user@example.com")?;
+      let full_name = FullName::try_from("Test User")?;
+      let password = Password::try_from("password123")?;
+
+      let (user, _, _) =
+         sign_up(&state, email.clone(), full_name.clone(), password).await?;
+
+      assert_eq!(user.email, email);
+      assert_eq!(user.full_name, full_name);
+
+      return Ok(());
+   }
+
+   #[sqlx::test(migrator = "MIGRATOR")]
    async fn sign_in_with_valid_credentials(db: PgPool) -> Result<()> {
       let (state, users) = AppState::init_test(db).await?;
 
@@ -218,4 +235,6 @@ mod tests {
 
       return Ok(());
    }
+
+   // TODO(test): add tests for other auth functions.
 }
