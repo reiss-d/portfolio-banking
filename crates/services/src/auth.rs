@@ -195,3 +195,27 @@ fn hash_session_token(token: &str) -> String {
    let digest = Sha256::digest(token.as_bytes());
    return hex::encode(digest);
 }
+
+#[cfg(test)]
+mod tests {
+   use anyhow::Result;
+   use sqlx::PgPool;
+   use store::MIGRATOR;
+
+   use super::*;
+   use crate::seed::get_test_user_password;
+
+   #[sqlx::test(migrator = "MIGRATOR")]
+   async fn sign_in_with_valid_credentials(db: PgPool) -> Result<()> {
+      let (state, users) = AppState::init_test(db).await?;
+
+      for (user, _) in &users {
+         let password = get_test_user_password(user);
+         let (user1, _) = sign_in(&state, &user.email, &password).await?;
+
+         assert_eq!(user.email, user1.email);
+      }
+
+      return Ok(());
+   }
+}
